@@ -13,12 +13,13 @@
 
 ## 🛠 기술 스택
 
-- **Frontend**: HTML5, CSS3, JavaScript (ES6+)
+- **Framework**: Next.js 14 (App Router)
+- **Frontend**: React 18, TypeScript
 - **Styling**: Tailwind CSS
 - **UI Components**: shadcn/ui 스타일
-- **Charts**: Chart.js
-- **Icons**: Lucide Icons
-- **Build Tool**: Vite
+- **Charts**: Chart.js + react-chartjs-2
+- **Icons**: Lucide React
+- **Build Tool**: Next.js (Webpack)
 - **Deployment**: Vercel
 
 ## 📊 데이터 소스
@@ -53,9 +54,10 @@
 
 ```bash
 npm run build
+npm start
 ```
 
-빌드된 파일은 `dist/` 폴더에 생성됩니다.
+빌드된 파일은 `.next/` 폴더에 생성됩니다.
 
 ## 🌐 배포
 
