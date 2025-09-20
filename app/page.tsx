@@ -13,7 +13,7 @@ interface CountryData {
 }
 
 export default function HomePage() {
-  const [year, setYear] = useState('2025')
+  const [year, setYear] = useState('2024')
   const [month, setMonth] = useState('9')
   const [data, setData] = useState<CountryData[]>([])
   const [loading, setLoading] = useState(false)
@@ -24,19 +24,35 @@ export default function HomePage() {
     setError(null)
     
     try {
-      const response = await fetch(`/api/data?year=${selectedYear}&month=${selectedMonth}`)
+      // HTTP로 직접 API 호출 (HTTPS 대신 HTTP 사용)
+      const apiUrl = `http://apis.data.go.kr/1270000/person_countryApi/getpersoncountry?serviceKey=56eac8a8a05ddf716ad044070d9431271539357f1f5bb45c814bf153e3dc9424&pageNo=1&numOfRows=100&year=${selectedYear}&month=${selectedMonth}`
+      
+      const response = await fetch(apiUrl)
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
       
-      const result = await response.json()
+      const xmlText = await response.text()
       
-      if (result.success) {
-        setData(result.data)
-      } else {
-        throw new Error(result.message || '데이터를 불러올 수 없습니다.')
+      // XML 파싱
+      const parser = new DOMParser()
+      const xmlDoc = parser.parseFromString(xmlText, 'text/xml')
+      
+      const resultCode = xmlDoc.querySelector('resultCode')?.textContent
+      const resultMsg = xmlDoc.querySelector('resultMsg')?.textContent
+      
+      if (resultCode !== '0') {
+        throw new Error(`${resultMsg} (코드: ${resultCode})`)
       }
+      
+      const items = xmlDoc.querySelectorAll('item')
+      const processedData: CountryData[] = Array.from(items).map(item => ({
+        countryName: item.querySelector('countryName')?.textContent || '알 수 없음',
+        personCount: parseInt(item.querySelector('personCount')?.textContent || '0')
+      })).sort((a, b) => b.personCount - a.personCount)
+      
+      setData(processedData)
     } catch (err) {
       console.error('API 호출 오류:', err)
       setError(err instanceof Error ? err.message : '데이터를 불러오는 중 오류가 발생했습니다.')
@@ -85,9 +101,9 @@ export default function HomePage() {
                 onChange={(e) => setYear(e.target.value)}
                 className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
               >
-                <option value="2025">2025</option>
                 <option value="2024">2024</option>
                 <option value="2023">2023</option>
+                <option value="2022">2022</option>
               </select>
             </div>
             <div className="flex-1">
